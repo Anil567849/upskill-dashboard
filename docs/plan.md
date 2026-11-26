@@ -83,13 +83,13 @@ Coaches need a fast view of which learners are **on track** and which are **at r
 - [x] **Logout** — sidebar button, clears the cookie
 
 ## Phase 6 — Docs and Submit (15% of score)
-- [ ] **README: Setup** — how to run locally and seed
-- [ ] **README: Schema** — tables, keys, relationships (+ ER diagram)
-- [ ] **README: Multi-center note** — what is shared vs per-center, coach only sees their center, learner can move
+- [x] **README: Setup** — how to run locally and seed
+- [x] **README: Schema** — tables, keys, relationships (+ ER diagram)
+- [x] **README: Multi-center note** — what is shared vs per-center, coach only sees their center, learner can move
 - [ ] **README: Claude usage** — what Claude was used for
-- [ ] **README: What we chose not to build** — and why
-- [ ] **Deploy** — Vercel + Neon (bonus)
-- [ ] **Screenshots / Loom** — 2 screenshots or a Loom under 3 minutes
+- [x] **README: What we chose not to build** — and why
+- [x] **Deploy** — Vercel + Neon (bonus): https://upskill-dashboard-virid.vercel.app
+- [x] **Screenshots** — every screen in README (`docs/screenshots/`); no Loom
 
 ---
 

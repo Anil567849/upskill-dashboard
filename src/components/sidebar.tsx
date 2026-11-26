@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "./logo";
 
 const NAV = [
   {
@@ -32,7 +33,7 @@ export function SidebarView({ pathname, footer }: { pathname: string | null; foo
     <aside className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur lg:h-screen lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
       <div className="flex items-center gap-3 px-4 py-3 lg:h-full lg:flex-col lg:items-stretch lg:gap-6 lg:px-4 lg:py-6">
         <Link href="/" className="flex items-center gap-2 lg:px-2">
-          <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-sm font-bold text-white">U</span>
+          <Logo className="size-8 shrink-0" />
           <span className="hidden leading-tight sm:block">
             <span className="block font-semibold text-slate-900">Upskill</span>
             <span className="block text-xs text-slate-500">Coach dashboard</span>

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCoach } from "@/lib/auth/session";
 import { LoginForm } from "@/components/login-form";
+import { Logo } from "@/components/logo";
 
 export const metadata: Metadata = { title: "Sign in · Upskill" };
 
@@ -11,7 +12,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
     <main className="grid min-h-screen place-items-center px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
-          <span className="mx-auto grid size-11 place-items-center rounded-xl bg-indigo-600 text-lg font-bold text-white">U</span>
+          <Logo className="mx-auto size-14" />
           <h1 className="mt-4 text-2xl font-semibold text-slate-900">Sign in to Upskill</h1>
           <p className="mt-1 text-sm text-slate-500">Coach dashboard</p>
         </div>

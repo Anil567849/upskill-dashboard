@@ -2,7 +2,9 @@
 
 An internal learning dashboard. Coaches get a fast view of which learners are **on track** and which are **at risk**. Learners set goals (target skills) and take courses that have prerequisites.
 
-> 🚧 Work in progress — this README is updated as each phase lands. Tracker: [`docs/plan.md`](docs/plan.md)
+**Live demo:** https://upskill-dashboard-virid.vercel.app · **Login:** `coach@upskill.dev` / `Coach@123`
+
+Tracker: [`docs/plan.md`](docs/plan.md) · Full schema: [`docs/db-design.md`](docs/db-design.md)
 
 ## Status
 - [x] Setup — Next.js + Neon + Drizzle
@@ -12,7 +14,72 @@ An internal learning dashboard. Coaches get a fast view of which learners are **
 - [x] Rule tests — 42 unit tests
 - [x] App layout — sidebar, home stats, students table with search + filter, courses overview
 - [x] Add-ons — coach login, at-risk nudges, bulk recommendations (see below)
-- [ ] Deploy
+- [x] Deploy — Vercel + Neon
+- [x] Screenshots — every screen, below
+
+---
+
+## Screenshots
+Every screen of the app, using the seed data.
+
+### 1. Login
+Coaches sign in with email + password. Signed-out visitors are sent here from any page.
+
+![Login](docs/screenshots/01-login.png)
+
+### 2. Home: center overview
+Center name plus four tiles: total students (and how many were active this week), **at risk**, on track and total courses. Each tile opens the matching list.
+
+![Home](docs/screenshots/02-home.png)
+
+### 3. Students
+Every learner in the coach's center, **at-risk first**. Search by name, filter All / At risk / On track, and see status, courses, average progress, active days and last activity at a glance. Click a row for details.
+
+![Students](docs/screenshots/03-students.png)
+
+### 4. Students: "At risk" filter
+One click narrows the list to learners who need attention (inactive for more than 3 days on a course).
+
+![At-risk students](docs/screenshots/04-students-at-risk.png)
+
+### 5. Student detail
+Goals (✓ when earned), earned skills (course ≥ 80%), active days in the last 7, each course with % complete and an **On track / At risk / Completed** badge, the **recommended next course with its reason**, and the in-app messages this learner received.
+
+![Student detail](docs/screenshots/05-student-detail.png)
+
+### 6. Enroll
+Enrolling from the recommendation updates the page straight away: the new course appears at 0% and the next recommendation is shown.
+
+![Enroll](docs/screenshots/06-enroll.png)
+
+### 7. Courses
+A coach's view of each course: prerequisites, skills, how many learners are enrolled, average progress and **how many are at risk**. Deliberately not a catalog.
+
+![Courses](docs/screenshots/07-courses.png)
+
+### 8. Notifications
+Add-ons 2 and 3. One compact card per message type showing how many learners will receive it, with **View all learners** and **Send**.
+
+![Notifications](docs/screenshots/08-notifications.png)
+
+### 9. Notifications: preview drawer
+"View all learners" opens a right-side drawer with search and 10-per-page pagination, listing every learner and their **personalised message** before sending.
+
+![Notification drawer](docs/screenshots/09-notifications-drawer.png)
+
+### 10. Notifications: after sending
+The sent history shows each message with type, read / unread status, time and sender. The **24h cooldown** turns the send buttons off so nobody gets messaged twice.
+
+![Sent history](docs/screenshots/10-notifications-sent.png)
+
+### 11. Mobile
+The sidebar becomes a top bar, layouts stack into one column, and tables hide secondary columns.
+
+<p>
+  <img src="docs/screenshots/11-mobile-home.png" alt="Mobile home" width="300" />
+  &nbsp;
+  <img src="docs/screenshots/12-mobile-student.png" alt="Mobile student detail" width="300" />
+</p>
 
 ---
 
