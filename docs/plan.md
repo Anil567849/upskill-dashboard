@@ -43,28 +43,28 @@ Coaches need a fast view of which learners are **on track** and which are **at r
 - [x] **Small catalog** — only the courses from the JSON, nothing invented
 
 ## Phase 4 — Must-Build Features
-- [ ] **1. Student picker**
-  - [ ] **Picker** — dropdown/list to choose a student
-  - [ ] **Goals** — show the student's goals
-  - [ ] **Earned skills** — skills from courses ≥ 80% complete
-  - [ ] **Active days (7d)** — count of distinct active days in the last 7 days
-- [ ] **2. My courses**
-  - [ ] **Percent complete** — progress bar per enrolled course
-  - [ ] **Status badge** — on-track / at-risk (inactive > 3 days)
-- [ ] **3. Recommend next**
-  - [ ] **Eligibility filter** — only courses whose prerequisites are all complete
-  - [ ] **Goal match** — rank by how well the course serves the student's goals
-  - [ ] **One top course + reason** — e.g. "Unlocks your goal: Data Analyst; prereqs done"
-  - [ ] **No recommendation state** — clear message when nothing is eligible
-- [ ] **4. Enroll**
-  - [ ] **Enroll button** — on the recommended course
-  - [ ] **API / server action** — creates the enrollment, blocks duplicates and ineligible courses
-  - [ ] **UI refresh** — My courses and Recommend next update right after enroll
-- [ ] **5. UX basics**
-  - [ ] **Loading state** — skeletons while data loads
-  - [ ] **Empty state** — no goals / no courses / no recommendation
-  - [ ] **Error state** — friendly message + retry
-  - [ ] **Mobile** — usable on a phone-width screen
+- [x] **1. Student picker**
+  - [x] **Picker** — dropdown/list to choose a student
+  - [x] **Goals** — show the student's goals
+  - [x] **Earned skills** — skills from courses ≥ 80% complete
+  - [x] **Active days (7d)** — count of distinct active days in the last 7 days
+- [x] **2. My courses**
+  - [x] **Percent complete** — progress bar per enrolled course
+  - [x] **Status badge** — on-track / at-risk (inactive > 3 days)
+- [x] **3. Recommend next**
+  - [x] **Eligibility filter** — only courses whose prerequisites are all complete
+  - [x] **Goal match** — rank by how well the course serves the student's goals
+  - [x] **One top course + reason** — e.g. "Unlocks your goal: Data Analyst; prereqs done"
+  - [x] **No recommendation state** — clear message when nothing is eligible
+- [x] **4. Enroll**
+  - [x] **Enroll button** — on the recommended course
+  - [x] **API / server action** — creates the enrollment, blocks duplicates and ineligible courses
+  - [x] **UI refresh** — My courses and Recommend next update right after enroll
+- [x] **5. UX basics**
+  - [x] **Loading state** — skeletons while data loads
+  - [x] **Empty state** — no goals / no courses / no recommendation
+  - [x] **Error state** — friendly message + retry
+  - [x] **Mobile** — usable on a phone-width screen
 
 ## Phase 5 — Correctness Checks
 - [ ] **Rule tests** — unit tests for skill-earned, eligibility, at-risk, recommend logic

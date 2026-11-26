@@ -2,8 +2,8 @@
  * Seeds the database from /json. Safe to re-run: it wipes all tables first.
  *
  * Seed dates are old (latest activity 2026-10-05), so every timestamp is shifted
- * forward by the same amount until the latest activity lands at "now".
- * The gaps between dates stay exactly as in the JSON. See docs/db-design.md.
+ * forward by the same number of days until the latest activity lands on today.
+ * Shift is in whole days, so gaps between dates stay exactly as in the JSON. See docs/db-design.md.
  */
 import "dotenv/config";
 import { readFileSync } from "node:fs";
@@ -71,9 +71,12 @@ async function main() {
     totalLessonsByCourse.set(p.courseId, p.totalLessons);
   }
 
-  // ---- Date shift: latest activity in the JSON becomes "now" ----
+  // ---- Date shift: move everything forward by whole days so the latest activity
+  // lands today (or yesterday, if its time of day hasn't come yet). Whole days keep
+  // each event on the same relative calendar day, so "active days" stays correct.
+  const DAY_MS = 86_400_000;
   const latest = Math.max(...progressRows.map((p) => Date.parse(p.lastActiveAt)));
-  const offsetMs = Date.now() - latest;
+  const offsetMs = Math.floor((Date.now() - latest) / DAY_MS) * DAY_MS;
   const shift = (iso: string) => new Date(Date.parse(iso) + offsetMs);
 
   // ---- Reset ----
@@ -168,7 +171,7 @@ async function main() {
   console.log(
     `Seeded: ${insertedSkills.length} skills, ${insertedCourses.length} courses, ` +
       `${insertedStudents.length} students, ${enrollmentRows.length} enrollments. ` +
-      `Dates shifted by ${Math.round(offsetMs / 86_400_000)} days.`,
+      `Dates shifted by ${offsetMs / DAY_MS} days.`,
   );
 }
 

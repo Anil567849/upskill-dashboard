@@ -8,7 +8,8 @@ An internal learning dashboard. Coaches get a fast view of which learners are **
 - [x] Setup — Next.js + Neon + Drizzle
 - [x] Schema — normalized, multi-center ready
 - [x] Seed — from the provided JSON
-- [ ] Must-build features — student picker, my courses, recommend next, enroll
+- [x] Must-build features — student picker, my courses, recommend next, enroll
+- [ ] Rule tests
 - [ ] Add-ons
 - [ ] Deploy
 
@@ -37,6 +38,36 @@ npm run dev                 # http://localhost:3000
 | `db:migrate` | apply migrations to the DB |
 | `db:seed` | wipe and reload seed data from `/json` |
 | `db:studio` | open Drizzle Studio to browse data |
+
+---
+
+## Features
+- **Student picker** — every learner in the coach's center as a card with their status, **at-risk learners first**. Defaults to the first one
+- **Student summary** — goals (✓ when earned), earned skills, active days in the last 7
+- **Courses** — percent complete with progress bar, lessons done, last active, and an **On track / At risk / Completed** badge. At-risk courses are listed first
+- **Recommended next** — one course and a one-line reason, built from prerequisites + goals (see ranking below)
+- **Enroll** — one click from the recommendation; the server re-checks every rule, then the page refreshes so courses and the next recommendation update immediately
+- **States** — loading skeletons, empty states (no goals, no courses, nothing to recommend, no students, student not in center), error boxes with *Try again*
+- **Mobile** — single column on phones, picker scrolls sideways
+
+### Recommendation ranking
+Only courses the learner is **not enrolled in** and is **eligible for** (all prerequisites 100%) are considered. Highest first:
+1. Teaches a goal skill the learner hasn't earned yet
+2. Is a stepping stone — a prerequisite on the path to a course that teaches a goal
+3. Unlocks more courses
+4. Teaches more new skills
+5. Course code (stable tie-break)
+
+The reason text says which rule won, e.g. *"Teaches your goal React. You've completed JavaScript Essentials."*
+
+### Where the code lives
+| Path | What |
+|---|---|
+| `src/lib/rules.ts` | every business rule as a pure function (`now` passed in) |
+| `src/lib/queries.ts` | DB reads, scoped to the coach's center |
+| `src/app/actions.ts` | `enrollAction` server action |
+| `src/app/page.tsx` | page, Suspense + error boundaries |
+| `src/components/` | picker, dashboard, enroll button, skeletons |
 
 ---
 
@@ -80,6 +111,8 @@ erDiagram
 - **Percent complete** = `completed_lessons / total_lessons`
 - **Skill earned** = an enrollment ≥ **80%** in a course that teaches the skill
 - **Course complete** = 100%; used for prerequisites
+- **Learner status** = at-risk if any unfinished course is at-risk
+- **Days** are counted in the org's time zone (Asia/Kolkata) so "active days" doesn't shift with the server's time zone
 - **Eligible** = all prerequisites of the course are complete for the student
 - **At-risk** = not complete AND last activity > **3 days** ago (falls back to `enrolled_at` with no activity)
 - **Active days (7d)** = distinct days with an activity event in the last 7 days
@@ -101,7 +134,8 @@ Today there is one org; the schema already supports several centers.
 ## Seed data
 - Loaded from `/json` (3 students, 6 courses) — catalog kept small, nothing invented
 - Added: 1 center ("Main Center") + 1 demo coach, needed for the multi-center model
-- **Date shift:** the JSON dates end on 2026-10-05, so as-is everyone would be at-risk. The seed shifts all dates forward so the latest activity is "now"; gaps stay the same. Re-run `npm run db:seed` before a demo
+- **Date shift:** the JSON dates end on 2026-10-05, so as-is everyone would be at-risk. The seed shifts all dates forward by **whole days** so the latest activity lands today; gaps and calendar days stay the same. Re-run `npm run db:seed` before a demo
+- **Note on the seed:** each learner is already enrolled in every course that teaches their goals, so today the recommendation falls back to "unlocks the most / adds the most new skills". The goal-based ranking kicks in as soon as a goal isn't covered
 - Existing seed enrollments are kept as-is; eligibility is enforced on **new** enrollments
 
 ---
@@ -119,4 +153,5 @@ Today there is one org; the schema already supports several centers.
 - Drafting the normalized schema and DB design doc, reviewed and approved by me
 - Scaffolding the project, Drizzle schema, migration and seed script
 - Spotting seed-data issues (old dates → everyone at-risk; a seed enrollment that breaks the eligibility rule)
+- Building the dashboard UI, rules module, queries and enroll action (from the Next.js 16 docs bundled in `node_modules`)
 - Drafting this README
