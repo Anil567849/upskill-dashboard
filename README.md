@@ -9,7 +9,7 @@ An internal learning dashboard. Coaches get a fast view of which learners are **
 - [x] Schema — normalized, multi-center ready
 - [x] Seed — from the provided JSON
 - [x] Must-build features — student picker, my courses, recommend next, enroll
-- [ ] Rule tests
+- [x] Rule tests — 24 unit tests
 - [ ] Add-ons
 - [ ] Deploy
 
@@ -38,6 +38,7 @@ npm run dev                 # http://localhost:3000
 | `db:migrate` | apply migrations to the DB |
 | `db:seed` | wipe and reload seed data from `/json` |
 | `db:studio` | open Drizzle Studio to browse data |
+| `test` | run the rule tests (Vitest) |
 
 ---
 
@@ -68,6 +69,16 @@ The reason text says which rule won, e.g. *"Teaches your goal React. You've comp
 | `src/app/actions.ts` | `enrollAction` server action |
 | `src/app/page.tsx` | page, Suspense + error boundaries |
 | `src/components/` | picker, dashboard, enroll button, skeletons |
+
+### Tests
+`npm test` runs 24 unit tests on `src/lib/rules.ts`, with a fixed "now" so they never flake. They cover:
+- **Skill earned:** 79% no, 80% yes
+- **At-risk:** exactly 3 days = on-track, 3 days + 1ms = at-risk; completed is never at-risk; no activity falls back to enrolled date
+- **Active days:** distinct days not events; day 6 in, day 7 out; IST day boundary; future events ignored
+- **Eligibility:** no prereqs; prereq at 83% blocks (skill earned ≠ complete); partial prereqs block
+- **Recommend:** goal match wins; locked goal course never shown; stepping stone; enrolled excluded; earned goals ignored; seed fallback; no goals; nothing eligible → empty
+
+Checked the tests bite: changing 80% → 79% or `>` → `>=` on the 3-day rule makes them fail.
 
 ---
 

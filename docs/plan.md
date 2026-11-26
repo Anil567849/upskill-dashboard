@@ -67,8 +67,8 @@ Coaches need a fast view of which learners are **on track** and which are **at r
   - [x] **Mobile** — usable on a phone-width screen
 
 ## Phase 5 — Correctness Checks
-- [ ] **Rule tests** — unit tests for skill-earned, eligibility, at-risk, recommend logic
-- [ ] **Edge cases** — 79% vs 80%, exactly 3 days vs 4 days, partial prereqs
+- [x] **Rule tests** — 24 Vitest tests in `src/lib/rules.test.ts` (`npm test`)
+- [x] **Edge cases** — 79% vs 80%, exactly 3 days vs 3 days + 1ms, partial prereqs, 83% prereq, IST day boundary
 
 ## Phase 6 — Docs and Submit (15% of score)
 - [ ] **README: Setup** — how to run locally and seed
