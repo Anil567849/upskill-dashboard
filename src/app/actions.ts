@@ -2,8 +2,9 @@
 
 import { refresh } from "next/cache";
 import { db } from "@/db";
-import { enrollments } from "@/db/schema";
-import { getEnrollContext } from "@/lib/queries";
+import { enrollments, notifications } from "@/db/schema";
+import { isNotificationKind } from "@/lib/notifications";
+import { getCurrentCoach, getEnrollContext, getNotificationPlan } from "@/lib/queries";
 import { completedCourseIds, isEligible } from "@/lib/rules";
 
 export type EnrollResult = { ok: true; message: string } | { ok: false; error: string };
@@ -47,5 +48,42 @@ export async function enrollAction(studentCode: string, courseCode: string): Pro
   } catch (err) {
     console.error("enrollAction failed", err);
     return { ok: false, error: "Could not enroll right now. Please try again." };
+  }
+}
+
+/* ---------- Notifications ---------- */
+
+export type SendResult = { ok: true; sent: number; skipped: number } | { ok: false; error: string };
+
+/**
+ * Bulk-sends one kind of in-app notification to everyone the preview lists.
+ * The plan is rebuilt here (never taken from the client), so the cooldown
+ * always applies. Inserting the rows is the delivery: each learner's app
+ * reads its inbox by student id.
+ */
+export async function sendNotificationsAction(kind: string): Promise<SendResult> {
+  if (!isNotificationKind(kind)) return { ok: false, error: "Unknown notification type." };
+  try {
+    const coach = await getCurrentCoach();
+    if (!coach) return { ok: false, error: "No coach found for this center." };
+
+    const { send, skipped } = await getNotificationPlan(kind, new Date());
+    if (send.length === 0) return { ok: true, sent: 0, skipped: skipped.length };
+
+    await db.insert(notifications).values(
+      send.map((s) => ({
+        studentId: s.studentId,
+        coachId: coach.id,
+        courseId: s.courseId,
+        type: kind,
+        message: s.message,
+      })),
+    );
+
+    refresh();
+    return { ok: true, sent: send.length, skipped: skipped.length };
+  } catch (err) {
+    console.error("sendNotificationsAction failed", err);
+    return { ok: false, error: "Could not send right now. Please try again." };
   }
 }

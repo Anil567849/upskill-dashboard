@@ -3,6 +3,7 @@ import {
   check,
   index,
   integer,
+  pgEnum,
   pgTable,
   primaryKey,
   text,
@@ -158,4 +159,38 @@ export const activityEvents = pgTable(
     occurredAt: tstz("occurred_at").notNull(),
   },
   (t) => [index("activity_events_enrollment_time_idx").on(t.enrollmentId, t.occurredAt)],
+);
+
+/* ---------- Notifications (coach -> learner, in-app inbox) ---------- */
+
+export const notificationType = pgEnum("notification_type", ["at_risk_nudge", "recommendation"]);
+
+/**
+ * One row = one message in a learner's in-app inbox (looked up by student_id).
+ * Inserting the row is the delivery; the learner app sets read_at when opened.
+ */
+export const notifications = pgTable(
+  "notifications",
+  {
+    id: id(),
+    studentId: integer("student_id")
+      .notNull()
+      .references(() => students.id, { onDelete: "cascade" }),
+    // Who sent it. The coach's center scopes who can see the history.
+    coachId: integer("coach_id")
+      .notNull()
+      .references(() => coaches.id, { onDelete: "restrict" }),
+    // The course the message is about (stalled course or recommended course).
+    courseId: integer("course_id").references(() => courses.id, { onDelete: "set null" }),
+    type: notificationType("type").notNull(),
+    message: text("message").notNull(),
+    createdAt: tstz("created_at").notNull().defaultNow(),
+    readAt: tstz("read_at"),
+  },
+  (t) => [
+    // Cooldown check ("last <type> sent to <student>") and the learner's inbox, newest first.
+    index("notifications_student_type_time_idx").on(t.studentId, t.type, t.createdAt),
+    index("notifications_coach_time_idx").on(t.coachId, t.createdAt),
+    check("notifications_read_after_sent", sql`${t.readAt} IS NULL OR ${t.readAt} >= ${t.createdAt}`),
+  ],
 );

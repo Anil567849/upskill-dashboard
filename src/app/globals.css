@@ -1,10 +1,21 @@
 @import "tailwindcss";
 
 @theme inline {
+  --animate-drawer-in: drawer-in 200ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 body {
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@keyframes drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

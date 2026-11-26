@@ -70,6 +70,12 @@ Coaches need a fast view of which learners are **on track** and which are **at r
 - [x] **Rule tests** — 24 Vitest tests in `src/lib/rules.test.ts` (`npm test`)
 - [x] **Edge cases** — 79% vs 80%, exactly 3 days vs 3 days + 1ms, partial prereqs, 83% prereq, IST day boundary
 
+## Phase 5.5 — UI Upgrade
+- [x] **Sidebar** — Home, Students, Courses; top bar on mobile
+- [x] **Home** — center name, total students, at risk, on track, total courses
+- [x] **Students** — search, All / At risk / On track filter, status table, row → detail page
+- [x] **Courses** — per-course enrolled, avg progress, at-risk (coach view, not a catalog)
+
 ## Phase 6 — Docs and Submit (15% of score)
 - [ ] **README: Setup** — how to run locally and seed
 - [ ] **README: Schema** — tables, keys, relationships (+ ER diagram)
@@ -84,7 +90,7 @@ Coaches need a fast view of which learners are **on track** and which are **at r
 ## Add-on Features — PARKED (we do these later)
 > Build only after Phase 1–5 are done. We will pick 2 or 3 together.
 
-- [ ] **Add-on 1** — TBD
+- [x] **Add-on 1: Bulk in-app notifications** — at-risk nudge + recommended course to all, preview, 24h cooldown, history with read/unread, Messages card on student page; count-only cards + right drawer with search and 10-per-page pagination
 - [ ] **Add-on 2** — TBD
 - [ ] **Add-on 3 (optional)** — TBD
 

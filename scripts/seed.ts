@@ -81,7 +81,7 @@ async function main() {
 
   // ---- Reset ----
   await db.execute(sql`
-    TRUNCATE activity_events, enrollments, student_goals, center_memberships, students,
+    TRUNCATE notifications, activity_events, enrollments, student_goals, center_memberships, students,
              coaches, centers, course_prerequisites, course_skills, courses, skills
     RESTART IDENTITY CASCADE
   `);

@@ -26,6 +26,9 @@ erDiagram
   students ||--o{ enrollments : takes
   courses ||--o{ enrollments : "taken in"
   enrollments ||--o{ activity_events : logs
+  students ||--o{ notifications : receives
+  coaches ||--o{ notifications : sends
+  courses |o--o{ notifications : "is about"
 ```
 
 ---
@@ -127,6 +130,18 @@ erDiagram
 - **last active** for a course = `max(occurred_at)`; falls back to `enrolled_at` if no events yet
 - **active days (7d)** = count of distinct days across all of the student's events in the last 7 days
 
+### `notifications` — a learner's in-app inbox (Add-on 1, migration `0001`)
+| Column | Type | Notes |
+|---|---|---|
+| id | int PK | |
+| student_id | FK → students | the inbox it lands in; on delete cascade |
+| coach_id | FK → coaches | who sent it; scopes history to the coach's center |
+| course_id | FK → courses null | the stalled / recommended course; set null if course removed |
+| type | enum | `at_risk_nudge` \| `recommendation` |
+| message | text | final rendered text |
+| created_at | timestamptz | index (student_id, type, created_at) → 24h cooldown lookup + inbox order |
+| read_at | timestamptz null | null = unread; set by the learner app. CHECK `read_at >= created_at` |
+
 ---
 
 ## How the rules map to the data
@@ -144,7 +159,7 @@ erDiagram
 ## Shared vs per-center — summary
 - **Shared:** skills, courses, course_skills, course_prerequisites, students (global identity)
 - **Per-center:** centers, coaches, center_memberships
-- **Follows the learner:** student_goals, enrollments, activity_events
+- **Follows the learner:** student_goals, enrollments, activity_events, notifications (scoped via the sending coach)
 - **Later (not building now):** `center_courses` if a center needs to offer only part of the catalog
 
 ---

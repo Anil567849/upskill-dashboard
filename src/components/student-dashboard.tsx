@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getStudentDashboard, type DashboardCourse } from "@/lib/queries";
+import { getStudentDashboard, getStudentNotifications, type DashboardCourse } from "@/lib/queries";
+import { KIND_LABEL } from "@/lib/notifications";
+import { formatWhen, ReadTag } from "./notification-bits";
 import { daysAgo } from "@/lib/format";
 import { studentStatus } from "@/lib/rules";
 import { EnrollButton } from "./enroll-button";
@@ -18,14 +20,14 @@ const Empty = ({ children }: { children: React.ReactNode }) => (
 );
 
 export async function StudentDashboard({ code, now }: { code: string; now: Date }) {
-  const data = await getStudentDashboard(code, now);
+  const [data, messages] = await Promise.all([getStudentDashboard(code, now), getStudentNotifications(code)]);
 
   if (!data) {
     return (
       <Card>
         <Empty>
           This student isn&apos;t in your center.{" "}
-          <Link href="/" className="font-medium text-indigo-600 underline">
+          <Link href="/students" className="font-medium text-indigo-600 underline">
             Back to all students
           </Link>
         </Empty>
@@ -130,6 +132,32 @@ export async function StudentDashboard({ code, now }: { code: string; now: Date 
           )}
         </Card>
       </div>
+
+      {/* ---- In-app messages this learner received ---- */}
+      <Card>
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-semibold text-slate-900">Messages</h3>
+          <Link href="/notifications" className="text-sm font-medium text-indigo-600 hover:underline">
+            Send →
+          </Link>
+        </div>
+        {messages.length ? (
+          <ul className="mt-3 divide-y divide-slate-100">
+            {messages.map((m) => (
+              <li key={m.id} className="py-2.5 text-sm first:pt-0 last:pb-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600">{KIND_LABEL[m.type]}</span>
+                  <ReadTag readAt={m.readAt} />
+                  <span className="ml-auto text-xs text-slate-400">{formatWhen(m.createdAt)}</span>
+                </div>
+                <p className="mt-1 text-slate-600">{m.message}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">No messages sent to this learner yet.</p>
+        )}
+      </Card>
     </div>
   );
 }
