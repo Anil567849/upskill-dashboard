@@ -27,10 +27,10 @@ export const isActive = (href: string, pathname: string | null) =>
   pathname !== null && (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
 
 /** Pure markup; the active link is passed in so it can render with or without the router. */
-export function SidebarView({ pathname }: { pathname: string | null }) {
+export function SidebarView({ pathname, footer }: { pathname: string | null; footer?: React.ReactNode }) {
   return (
     <aside className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur lg:h-screen lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
-      <div className="flex items-center gap-4 px-4 py-3 lg:flex-col lg:items-stretch lg:gap-6 lg:px-4 lg:py-6">
+      <div className="flex items-center gap-3 px-4 py-3 lg:h-full lg:flex-col lg:items-stretch lg:gap-6 lg:px-4 lg:py-6">
         <Link href="/" className="flex items-center gap-2 lg:px-2">
           <span className="grid size-8 place-items-center rounded-lg bg-indigo-600 text-sm font-bold text-white">U</span>
           <span className="hidden leading-tight sm:block">
@@ -71,6 +71,7 @@ export function SidebarView({ pathname }: { pathname: string | null }) {
             })}
           </ul>
         </nav>
+        {footer}
       </div>
     </aside>
   );

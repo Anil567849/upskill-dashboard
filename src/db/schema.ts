@@ -80,7 +80,10 @@ export const coaches = pgTable(
       .notNull()
       .references(() => centers.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
+    // Login id; stored lowercased.
     email: text("email").notNull().unique(),
+    // scrypt hash (see src/lib/auth/password.ts). Never the plain password.
+    passwordHash: text("password_hash").notNull(),
   },
   (t) => [index("coaches_center_idx").on(t.centerId)],
 );

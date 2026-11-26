@@ -80,7 +80,8 @@ erDiagram
 |---|---|---|
 | id | int PK | |
 | center_id | FK → centers | **a coach belongs to exactly one center** |
-| name, email | text | email **unique** |
+| name, email | text | email **unique**, lowercased; login id |
+| password_hash | text | scrypt hash (migration `0002`); existing rows got an unusable `!` until a password is set |
 
 ### `center_memberships` — which center a learner is in, with history
 | Column | Type | Notes |

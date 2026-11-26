@@ -4,7 +4,8 @@ import { refresh } from "next/cache";
 import { db } from "@/db";
 import { enrollments, notifications } from "@/db/schema";
 import { isNotificationKind } from "@/lib/notifications";
-import { getCurrentCoach, getEnrollContext, getNotificationPlan } from "@/lib/queries";
+import { requireCoach } from "@/lib/auth/session";
+import { getEnrollContext, getNotificationPlan } from "@/lib/queries";
 import { completedCourseIds, isEligible } from "@/lib/rules";
 
 export type EnrollResult = { ok: true; message: string } | { ok: false; error: string };
@@ -12,12 +13,14 @@ export type EnrollResult = { ok: true; message: string } | { ok: false; error: s
 /**
  * Enrolls a student in a course. Re-checks every rule on the server — the
  * button can be bypassed with a direct POST, so the UI is never trusted.
- * (No auth in this demo; a real app would also check the coach's center here.)
+ * Only students currently in the signed-in coach's center can be enrolled.
  */
 export async function enrollAction(studentCode: string, courseCode: string): Promise<EnrollResult> {
   if (typeof studentCode !== "string" || typeof courseCode !== "string") {
     return { ok: false, error: "Invalid request." };
   }
+  // Outside try/catch: a signed-out caller is redirected to /login, not shown a generic error.
+  await requireCoach();
 
   try {
     const ctx = await getEnrollContext(studentCode, courseCode);
@@ -63,10 +66,8 @@ export type SendResult = { ok: true; sent: number; skipped: number } | { ok: fal
  */
 export async function sendNotificationsAction(kind: string): Promise<SendResult> {
   if (!isNotificationKind(kind)) return { ok: false, error: "Unknown notification type." };
+  const coach = await requireCoach(); // outside try/catch so the /login redirect isn't swallowed
   try {
-    const coach = await getCurrentCoach();
-    if (!coach) return { ok: false, error: "No coach found for this center." };
-
     const { send, skipped } = await getNotificationPlan(kind, new Date());
     if (send.length === 0) return { ok: true, sent: 0, skipped: skipped.length };
 

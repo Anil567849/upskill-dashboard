@@ -10,6 +10,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sql } from "drizzle-orm";
 import { db } from "../src/db";
+import { hashPassword } from "../src/lib/auth/password";
 import {
   activityEvents,
   centerMemberships,
@@ -46,6 +47,13 @@ const SKILL_NAMES: Record<string, string> = {
 };
 const skillName = (slug: string) =>
   SKILL_NAMES[slug] ?? slug.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
+
+/** Demo login. Override with SEED_COACH_EMAIL / SEED_COACH_PASSWORD. */
+export const DEMO_COACH = {
+  name: "Demo Coach",
+  email: (process.env.SEED_COACH_EMAIL ?? "coach@upskill.dev").toLowerCase(),
+  password: process.env.SEED_COACH_PASSWORD ?? "Coach@123",
+};
 
 function must<T>(value: T | undefined, message: string): T {
   if (value === undefined) throw new Error(message);
@@ -91,7 +99,12 @@ async function main() {
     .insert(centers)
     .values({ slug: "main", name: "Main Center" })
     .returning({ id: centers.id });
-  await db.insert(coaches).values({ centerId: center.id, name: "Demo Coach", email: "coach@upskill.local" });
+  await db.insert(coaches).values({
+    centerId: center.id,
+    name: DEMO_COACH.name,
+    email: DEMO_COACH.email,
+    passwordHash: await hashPassword(DEMO_COACH.password),
+  });
 
   // ---- Skills (unique set from courses + goals) ----
   const skillSlugs = [...new Set([...courseRows.flatMap((c) => c.skillsTaught), ...studentRows.flatMap((s) => s.goals)])];
@@ -171,7 +184,8 @@ async function main() {
   console.log(
     `Seeded: ${insertedSkills.length} skills, ${insertedCourses.length} courses, ` +
       `${insertedStudents.length} students, ${enrollmentRows.length} enrollments. ` +
-      `Dates shifted by ${offsetMs / DAY_MS} days.`,
+      `Dates shifted by ${offsetMs / DAY_MS} days.\n` +
+      `Coach login: ${DEMO_COACH.email} / ${DEMO_COACH.password}`,
   );
 }
 

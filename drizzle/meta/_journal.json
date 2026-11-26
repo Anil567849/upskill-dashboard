@@ -15,6 +15,13 @@
       "when": 1795710316412,
       "tag": "0001_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795711138723,
+      "tag": "0002_coach_auth",
+      "breakpoints": true
     }
   ]
 }

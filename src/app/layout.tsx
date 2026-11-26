@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { Suspense } from "react";
-import { Sidebar } from "@/components/sidebar-active";
-import { SidebarView } from "@/components/sidebar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,15 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-slate-50 text-slate-900">
-        <div className="lg:flex">
-          {/* usePathname suspends on dynamic routes; fallback is the same nav without the highlight */}
-          <Suspense fallback={<SidebarView pathname={null} />}>
-            <Sidebar />
-          </Suspense>
-          <div className="min-w-0 flex-1">{children}</div>
-        </div>
-      </body>
+      <body className="min-h-full bg-slate-50 text-slate-900">{children}</body>
     </html>
   );
 }

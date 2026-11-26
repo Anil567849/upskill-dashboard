@@ -2,10 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { and, asc, desc, eq, gte, inArray, isNull, max } from "drizzle-orm";
 import { db } from "@/db";
+import { requireCoach } from "@/lib/auth/session";
 import {
   activityEvents,
   centerMemberships,
-  centers,
   coaches,
   coursePrerequisites,
   courseSkills,
@@ -39,8 +39,11 @@ import {
   type NotificationKind,
 } from "./notifications";
 
-/** Single org today. A coach's center would come from their session. */
-export const CURRENT_CENTER_SLUG = "main";
+/*
+ * Center scoping: every exported read resolves the signed-in coach with
+ * requireCoach() and filters by *their* center id (from the DB, not the client).
+ * Internal helpers take that center id as an argument and are not exported.
+ */
 
 const DAY_MS = 86_400_000;
 
@@ -75,15 +78,6 @@ export const getCatalog = cache(async () => {
   };
 });
 
-export const getCurrentCenter = cache(async () => {
-  const [row] = await db
-    .select({ id: centers.id, slug: centers.slug, name: centers.name })
-    .from(centers)
-    .where(eq(centers.slug, CURRENT_CENTER_SLUG))
-    .limit(1);
-  return row ?? null;
-});
-
 /* ---------- Enrollments with last activity ---------- */
 
 async function getEnrollments(studentIds: number[]) {
@@ -112,17 +106,20 @@ async function getRecentActivity(studentIds: number[], now: Date) {
     .where(and(inArray(enrollments.studentId, studentIds), gte(activityEvents.occurredAt, since)));
 }
 
-/** Students whose *current* membership is in the coach's center. */
-function centerStudentsQuery() {
+/** Join condition: the student's *current* membership is in this center. */
+const inCenterNow = (centerId: number) =>
+  and(
+    eq(centerMemberships.studentId, students.id),
+    isNull(centerMemberships.endedAt),
+    eq(centerMemberships.centerId, centerId),
+  );
+
+/** Students whose current membership is in the given center. */
+function centerStudentsQuery(centerId: number) {
   return db
     .select({ id: students.id, code: students.code, name: students.name })
     .from(students)
-    .innerJoin(
-      centerMemberships,
-      and(eq(centerMemberships.studentId, students.id), isNull(centerMemberships.endedAt)),
-    )
-    .innerJoin(centers, eq(centers.id, centerMemberships.centerId))
-    .where(eq(centers.slug, CURRENT_CENTER_SLUG))
+    .innerJoin(centerMemberships, inCenterNow(centerId))
     .orderBy(asc(students.name));
 }
 
@@ -154,9 +151,9 @@ export type CourseStat = {
   avgProgress: number | null;
 };
 
-const getCenterSnapshot = cache(async (nowMs: number) => {
+const getCenterSnapshot = cache(async (centerId: number, nowMs: number) => {
   const now = new Date(nowMs);
-  const [studentRows, catalog] = await Promise.all([centerStudentsQuery(), getCatalog()]);
+  const [studentRows, catalog] = await Promise.all([centerStudentsQuery(centerId), getCatalog()]);
   const ids = studentRows.map((s) => s.id);
   const [enrolls, activity] = await Promise.all([getEnrollments(ids), getRecentActivity(ids, now)]);
 
@@ -209,21 +206,24 @@ const STATUS_RANK: Record<StudentRowStatus, number> = { "at-risk": 0, "on-track"
 
 /** Students in the coach's center, at-risk first. */
 export async function getStudentSummaries(now: Date): Promise<StudentSummary[]> {
-  const { studentSummaries } = await getCenterSnapshot(now.getTime());
+  const coach = await requireCoach();
+  const { studentSummaries } = await getCenterSnapshot(coach.centerId, now.getTime());
   return [...studentSummaries].sort(
     (a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.name.localeCompare(b.name),
   );
 }
 
 export async function getCourseStats(now: Date): Promise<CourseStat[]> {
-  return (await getCenterSnapshot(now.getTime())).courseStats;
+  const coach = await requireCoach();
+  return (await getCenterSnapshot(coach.centerId, now.getTime())).courseStats;
 }
 
 export async function getHomeStats(now: Date) {
-  const [center, snap] = await Promise.all([getCurrentCenter(), getCenterSnapshot(now.getTime())]);
+  const coach = await requireCoach();
+  const snap = await getCenterSnapshot(coach.centerId, now.getTime());
   const s = snap.studentSummaries;
   return {
-    centerName: center?.name ?? "Unknown center",
+    centerName: coach.centerName,
     totalStudents: s.length,
     atRisk: s.filter((x) => x.status === "at-risk").length,
     onTrack: s.filter((x) => x.status === "on-track").length,
@@ -255,22 +255,19 @@ export type StudentDashboard = {
   recommendation: Recommendation | null;
 };
 
-async function findStudentInCenter(code: string) {
+async function findStudentInCenter(code: string, centerId: number) {
   const [row] = await db
     .select({ id: students.id, code: students.code, name: students.name })
     .from(students)
-    .innerJoin(
-      centerMemberships,
-      and(eq(centerMemberships.studentId, students.id), isNull(centerMemberships.endedAt)),
-    )
-    .innerJoin(centers, eq(centers.id, centerMemberships.centerId))
-    .where(and(eq(students.code, code), eq(centers.slug, CURRENT_CENTER_SLUG)))
+    .innerJoin(centerMemberships, inCenterNow(centerId))
+    .where(eq(students.code, code))
     .limit(1);
   return row ?? null;
 }
 
 export async function getStudentDashboard(code: string, now: Date): Promise<StudentDashboard | null> {
-  const student = await findStudentInCenter(code);
+  const coach = await requireCoach();
+  const student = await findStudentInCenter(code, coach.centerId);
   if (!student) return null;
 
   const [catalog, enrolls, goalRows, activityRows] = await Promise.all([
@@ -333,7 +330,8 @@ export async function getStudentDashboard(code: string, now: Date): Promise<Stud
 /* ---------- Used by the enroll action ---------- */
 
 export async function getEnrollContext(studentCode: string, courseCode: string) {
-  const student = await findStudentInCenter(studentCode);
+  const coach = await requireCoach();
+  const student = await findStudentInCenter(studentCode, coach.centerId);
   if (!student) return null;
   const [catalog, enrolls] = await Promise.all([getCatalog(), getEnrollments([student.id])]);
   const course = catalog.courses.find((c) => c.code === courseCode) ?? null;
@@ -342,30 +340,9 @@ export async function getEnrollContext(studentCode: string, courseCode: string) 
 
 /* ---------- Notifications ---------- */
 
-/** The signed-in coach. No auth in this demo, so it's the coach of the current center. */
-export const getCurrentCoach = cache(async () => {
-  const [row] = await db
-    .select({ id: coaches.id, name: coaches.name, centerId: coaches.centerId })
-    .from(coaches)
-    .innerJoin(centers, eq(centers.id, coaches.centerId))
-    .where(eq(centers.slug, CURRENT_CENTER_SLUG))
-    .orderBy(asc(coaches.id))
-    .limit(1);
-  return row ?? null;
-});
-
 /** Who would get a message of this kind right now, and what it would say. */
-async function getCandidates(kind: NotificationKind, now: Date): Promise<Candidate[]> {
-  const studentRows = await db
-    .select({ id: students.id, code: students.code, name: students.name })
-    .from(students)
-    .innerJoin(
-      centerMemberships,
-      and(eq(centerMemberships.studentId, students.id), isNull(centerMemberships.endedAt)),
-    )
-    .innerJoin(centers, eq(centers.id, centerMemberships.centerId))
-    .where(eq(centers.slug, CURRENT_CENTER_SLUG))
-    .orderBy(asc(students.name));
+async function getCandidates(kind: NotificationKind, centerId: number, now: Date): Promise<Candidate[]> {
+  const studentRows = await centerStudentsQuery(centerId);
   const ids = studentRows.map((s) => s.id);
   const [catalog, enrolls, goals] = await Promise.all([
     getCatalog(),
@@ -429,12 +406,14 @@ async function getLastSent(kind: NotificationKind, studentIds: number[]) {
 
 /** Preview of a bulk send. Also used by the send action, so preview and send can't disagree. */
 export async function getNotificationPlan(kind: NotificationKind, now: Date) {
-  const candidates = await getCandidates(kind, now);
+  const coach = await requireCoach();
+  const candidates = await getCandidates(kind, coach.centerId, now);
   const lastSent = await getLastSent(kind, candidates.map((c) => c.studentId));
   return planSends(candidates, lastSent, now);
 }
 
 export async function getNotificationHistory(limit = 50) {
+  const coach = await requireCoach();
   return db
     .select({
       id: notifications.id,
@@ -449,14 +428,14 @@ export async function getNotificationHistory(limit = 50) {
     .from(notifications)
     .innerJoin(students, eq(students.id, notifications.studentId))
     .innerJoin(coaches, eq(coaches.id, notifications.coachId))
-    .innerJoin(centers, eq(centers.id, coaches.centerId))
-    .where(eq(centers.slug, CURRENT_CENTER_SLUG))
+    .where(eq(coaches.centerId, coach.centerId))
     .orderBy(desc(notifications.createdAt), desc(notifications.id))
     .limit(limit);
 }
 
 /** A learner's most recent in-app messages (what the coach sees on the student page). */
 export async function getStudentNotifications(code: string, limit = 5) {
+  const coach = await requireCoach();
   return db
     .select({
       id: notifications.id,
@@ -467,6 +446,7 @@ export async function getStudentNotifications(code: string, limit = 5) {
     })
     .from(notifications)
     .innerJoin(students, eq(students.id, notifications.studentId))
+    .innerJoin(centerMemberships, inCenterNow(coach.centerId))
     .where(eq(students.code, code))
     .orderBy(desc(notifications.createdAt), desc(notifications.id))
     .limit(limit);

@@ -76,6 +76,12 @@ Coaches need a fast view of which learners are **on track** and which are **at r
 - [x] **Students** — search, All / At risk / On track filter, status table, row → detail page
 - [x] **Courses** — per-course enrolled, avg progress, at-risk (coach view, not a catalog)
 
+## Phase 5.6 — Coach Login
+- [x] **Login** — email + password, scrypt hash, JWT in httpOnly cookie (7 days)
+- [x] **Protection** — proxy redirects to /login; `requireCoach()` in every read + action
+- [x] **Center scoping** — all data filtered by the signed-in coach's center
+- [x] **Logout** — sidebar button, clears the cookie
+
 ## Phase 6 — Docs and Submit (15% of score)
 - [ ] **README: Setup** — how to run locally and seed
 - [ ] **README: Schema** — tables, keys, relationships (+ ER diagram)
@@ -87,16 +93,16 @@ Coaches need a fast view of which learners are **on track** and which are **at r
 
 ---
 
-## Add-on Features — PARKED (we do these later)
-> Build only after Phase 1–5 are done. We will pick 2 or 3 together.
-
-- [x] **Add-on 1: Bulk in-app notifications** — at-risk nudge + recommended course to all, preview, 24h cooldown, history with read/unread, Messages card on student page; count-only cards + right drawer with search and 10-per-page pagination
-- [ ] **Add-on 2** — TBD
-- [ ] **Add-on 3 (optional)** — TBD
+## Add-on Features — DONE
+- [x] **Add-on 1: Coach login** — security; coaches only see their own center
+- [x] **Add-on 2: At-risk nudge** — in-app message so learners know they're at risk
+- [x] **Add-on 3: Bulk recommendation** — in-app next-course message to everyone, for upselling
 
 ---
 
 ## Not Building (on purpose)
 - **Course catalog / browse page** — the requirement says not to
-- **Auth / login** — not asked for; a picker is enough
+- **Sign-up / password reset / OTP** — one seeded coach is enough; login + logout only
 - **Full multi-tenant UI** — schema + README note only
+- **Scheduled auto-sends (cron/job server)** — extra service to run and pay for; coach sends in one click
+- **Email / SMS** — paid providers raise pricing; in-app is free
