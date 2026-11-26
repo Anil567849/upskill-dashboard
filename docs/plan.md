@@ -1,0 +1,96 @@
+# Upskill Dashboard — Plan
+
+## Problem Statement
+Coaches need a fast view of which learners are **on track** and which are **at risk**. Learners set goals and take courses that have prerequisites. We build a coach-first dashboard, **not a course catalog**.
+
+- **Time:** 2 days
+- **Submit:** Repo link + 2 screenshots or a Loom of 3 minutes or less (deploy is optional, counts as bonus)
+
+---
+
+## Tech Stack
+- **Next.js (App Router)** — UI and API in one repo, server components make data fetching simple, deploys to Vercel in one click (bonus points)
+- **Neon (Postgres)** — serverless Postgres with a free tier, so a normalized relational schema fits well. Works well with Vercel
+- **Drizzle ORM** — typed schema in code, simple migrations, easy to document tables and keys
+- **Tailwind CSS** — quick mobile-friendly UI
+- **Vercel** — free deploy for the bonus
+
+---
+
+## Core Rules (must hold everywhere)
+- **Skill earned** — a skill is earned when the course that teaches it is ≥ 80% complete
+- **Course eligible** — only when all of its prerequisites are complete for that student
+- **At-risk** — learner has been inactive on the course for more than 3 days; otherwise on-track
+- **Source of truth** — normalized tables only; JSON is used only for the seed input
+
+---
+
+## Phase 1 — Setup
+- [x] **Project init** — Next.js + Tailwind + Drizzle + Neon connection
+- [x] **Env config** — `.env` (gitignored) + `.env.example`
+- [x] **Seed JSON** — in `/json`
+- [x] **DB design** — `docs/db-design.md` (approved)
+
+## Phase 2 — Schema (30% of score)
+- [x] **Tables** — centers, students, courses, skills, course_skills, course_prerequisites, center_memberships, coaches, student_goals, enrollments, activity_events
+- [x] **Keys and relations** — PKs, FKs, unique constraints (e.g. one enrollment per student+course)
+- [x] **Multi-center ready** — `center_id` on per-center data; catalog (courses/skills) is shared
+- [x] **Migrations** — generate and run with Drizzle
+
+## Phase 3 — Seed
+- [x] **Seed script** — `npm run db:seed` reads `/json`, resets and re-seeds, shifts dates to today
+- [x] **At least 3 students** — 3 from JSON: Aisha + Priya on-track, Rohan at-risk
+- [x] **Small catalog** — only the courses from the JSON, nothing invented
+
+## Phase 4 — Must-Build Features
+- [ ] **1. Student picker**
+  - [ ] **Picker** — dropdown/list to choose a student
+  - [ ] **Goals** — show the student's goals
+  - [ ] **Earned skills** — skills from courses ≥ 80% complete
+  - [ ] **Active days (7d)** — count of distinct active days in the last 7 days
+- [ ] **2. My courses**
+  - [ ] **Percent complete** — progress bar per enrolled course
+  - [ ] **Status badge** — on-track / at-risk (inactive > 3 days)
+- [ ] **3. Recommend next**
+  - [ ] **Eligibility filter** — only courses whose prerequisites are all complete
+  - [ ] **Goal match** — rank by how well the course serves the student's goals
+  - [ ] **One top course + reason** — e.g. "Unlocks your goal: Data Analyst; prereqs done"
+  - [ ] **No recommendation state** — clear message when nothing is eligible
+- [ ] **4. Enroll**
+  - [ ] **Enroll button** — on the recommended course
+  - [ ] **API / server action** — creates the enrollment, blocks duplicates and ineligible courses
+  - [ ] **UI refresh** — My courses and Recommend next update right after enroll
+- [ ] **5. UX basics**
+  - [ ] **Loading state** — skeletons while data loads
+  - [ ] **Empty state** — no goals / no courses / no recommendation
+  - [ ] **Error state** — friendly message + retry
+  - [ ] **Mobile** — usable on a phone-width screen
+
+## Phase 5 — Correctness Checks
+- [ ] **Rule tests** — unit tests for skill-earned, eligibility, at-risk, recommend logic
+- [ ] **Edge cases** — 79% vs 80%, exactly 3 days vs 4 days, partial prereqs
+
+## Phase 6 — Docs and Submit (15% of score)
+- [ ] **README: Setup** — how to run locally and seed
+- [ ] **README: Schema** — tables, keys, relationships (+ ER diagram)
+- [ ] **README: Multi-center note** — what is shared vs per-center, coach only sees their center, learner can move
+- [ ] **README: Claude usage** — what Claude was used for
+- [ ] **README: What we chose not to build** — and why
+- [ ] **Deploy** — Vercel + Neon (bonus)
+- [ ] **Screenshots / Loom** — 2 screenshots or a Loom under 3 minutes
+
+---
+
+## Add-on Features — PARKED (we do these later)
+> Build only after Phase 1–5 are done. We will pick 2 or 3 together.
+
+- [ ] **Add-on 1** — TBD
+- [ ] **Add-on 2** — TBD
+- [ ] **Add-on 3 (optional)** — TBD
+
+---
+
+## Not Building (on purpose)
+- **Course catalog / browse page** — the requirement says not to
+- **Auth / login** — not asked for; a picker is enough
+- **Full multi-tenant UI** — schema + README note only
